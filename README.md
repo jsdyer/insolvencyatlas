@@ -2,6 +2,7 @@
 
 <!-- coolcode:guide -->
 Compare filings or official annual rates for selected regions, then export the same range as CSV. Incomplete years stay blank, and consumer and business rates use different denominators, so compare like measures.
+The mortgage arrears section links to CMHC’s quarterly Equifax table for selected metro areas and explains its denominator. Housing Pulse links let you look up rents in the same market.
 <!-- /coolcode:guide -->
 
 Compare Canadian insolvency filings and official annual rates in a static web app. The timeline, observation table and CSV all reflect the selected range, measure and comparison areas. The URL preserves the comparison.
