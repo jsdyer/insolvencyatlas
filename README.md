@@ -43,3 +43,5 @@ Public GitHub repositories can have scheduled workflows disabled after 60 days o
 
 This is an interim mitigation, not a scheduling guarantee: GitHub does not document active-workflow renewal as a permanent exemption, and scheduled runs can be delayed or dropped. A scheduler on our own Linux server is the planned independent trigger. The guard does not collect data, create dummy commits, or change source/check timestamps; successful collection and published data freshness still need monitoring.
 <!-- /schedule-reliability -->
+
+The opening chart shows Canada. Province, metro and sector examples remain available above the filters. Tap the chart or use the keyboard slider to inspect the same period across series. The period travels with the comparison URL. A missing value stays unavailable.

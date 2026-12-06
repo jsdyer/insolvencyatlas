@@ -90,3 +90,9 @@ footer { padding-bottom: 2rem; font-size: .84rem; }
   .track-reading { margin-left: 0; text-align: left; }
   .comparison-track { padding-inline: .6rem; }
 }
+
+#chart{cursor:crosshair}
+label[for=inspect]{margin-top:1rem}
+#inspect{width:100%;min-height:2.6rem;accent-color:var(--mint);margin:0}
+#inspect-value{display:block;border-left:3px solid var(--mint);padding:.5rem .8rem;line-height:1.5;font-variant-numeric:tabular-nums}
+.intro [data-coolcode-commitments]{font-size:.92rem}

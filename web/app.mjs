@@ -7,7 +7,10 @@ const integer = new Intl.NumberFormat('en-CA');
 const decimal = new Intl.NumberFormat('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const monthlyLabel = new Intl.DateTimeFormat('en-CA', { timeZone: 'UTC', year: 'numeric', month: 'short' });
 const colors = ['#9aebbd', '#f5c47d'];
+const plotLeft = 63, plotRightInset = 21;
+let selectedPeriod = params.get('period');
 const presets = {
+  national: ['monthly','CA',''],
   provinces: ['monthly', 'BC', 'NS'],
   metros: ['consumer-metros', 'Vancouver, B.C.', 'Halifax, N.S.'],
   sectors: ['business-sectors', 'Information and Cultural Industries', 'Retail Trade'],
@@ -47,8 +50,8 @@ function updateSelections(preferred = {}) {
   $('group-label').hidden = rates;
   const areaOptions = Object.entries(source.areas);
   const defaults = {
-    monthly: ['BC', 'NS'],
-    yearly: ['BC', 'NS'],
+    monthly: ['CA', ''],
+    yearly: ['CA', ''],
     'consumer-regions': ['BC', 'NS'],
     'business-regions': ['BC', 'NS'],
     'consumer-metros': presets.metros.slice(1),
@@ -94,8 +97,27 @@ function render() {
   $('chart-title').textContent = rates ? `${title} · annual rates` : `${title} · filing counts`;
   showSummaries();
   showTable();
-  drawChart();
+  const slider = $('inspect');
+  const observations = series[0].rows;
+  slider.max = observations.length - 1;
+  const saved = observations.findIndex(r => r.period === selectedPeriod);
+  const last = observations.findLastIndex((_,i) => series.some(s => s.rows[i].value != null));
+  slider.value = saved >= 0 ? saved : Math.max(0,last);
   updateURL(config);
+  inspect();
+}
+
+function inspect(save = true) {
+  const index = Number($('inspect').value);
+  selectedPeriod = shown.series[0].rows[index].period;
+  const label = periodLabel(selectedPeriod);
+  const values = shown.series.map(s => s.label + ' ' + (s.rows[index].value == null ? 'unavailable' : numberLabel(s.rows[index].value)));
+  $('inspect-value').textContent = [label, ...values, shown.units].join(' · ');
+  $('inspect').setAttribute('aria-valuetext',label);
+  const url = new URL(location.href);
+  url.searchParams.set('period',selectedPeriod);
+  if (save && url.href !== location.href) history.replaceState(null,'',url);
+  drawChart();
 }
 
 function showSummaries() {
@@ -172,8 +194,8 @@ function drawChart() {
   const top = step * 4;
   const tick = new Intl.NumberFormat('en-CA', { maximumFractionDigits: 3 });
   const count = shown.series[0].rows.length;
-  const left = 63;
-  const right = width - 21;
+  const left = plotLeft;
+  const right = width - plotRightInset;
   const bottom = height - 32;
   const y = value => bottom - value / top * (bottom - 18);
   const x = index => count > 1 ? left + index / (count - 1) * (right - left) : (left + right) / 2;
@@ -198,6 +220,14 @@ function drawChart() {
     context.textAlign = align;
     context.fillText(periodLabel(shown.series[0].rows[index].period), x(index), bottom + 17);
   }
+  const selected = Number($('inspect').value);
+  context.strokeStyle = '#a0aea9';
+  context.setLineDash([4,4]);
+  context.beginPath();
+  context.moveTo(x(selected),12);
+  context.lineTo(x(selected),bottom);
+  context.stroke();
+  context.setLineDash([]);
   for (const { rows, color } of shown.series) {
     context.strokeStyle = color;
     context.fillStyle = color;
@@ -216,9 +246,9 @@ function drawChart() {
     }
     context.stroke();
     for (const [i, { value }] of rows.entries()) {
-      if (value == null || (count > 50 && rows[i - 1]?.value != null && rows[i + 1]?.value != null)) continue;
+      if (value == null || (i !== selected && count > 50 && rows[i - 1]?.value != null && rows[i + 1]?.value != null)) continue;
       context.beginPath();
-      context.arc(x(i), y(value), 2.3, 0, 2 * Math.PI);
+      context.arc(x(i), y(value), i === selected ? 5 : 2.3, 0, 2 * Math.PI);
       context.fill();
     }
   }
@@ -273,9 +303,18 @@ async function start() {
     render();
   });
   controls.addEventListener('submit', event => event.preventDefault());
+  $('inspect').addEventListener('input', () => inspect(false));
+  $('inspect').addEventListener('change', () => inspect());
+  $('chart').addEventListener('click', event => {
+    const rect = $('chart').getBoundingClientRect();
+    const fraction = (event.clientX - rect.left - plotLeft) / (rect.width - plotLeft - plotRightInset);
+    $('inspect').value = Math.round(fraction * Number($('inspect').max));
+    inspect();
+  });
   $('export').addEventListener('click', download);
   for (const button of document.querySelectorAll('[data-example]')) {
     button.addEventListener('click', () => {
+      selectedPeriod = null;
       const [dataset, primary, secondary] = presets[button.dataset.example];
       $('dataset').value = dataset;
       $('group').value = 'consumer';

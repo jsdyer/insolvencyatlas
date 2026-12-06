@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Compare Canadian insolvency filings across provinces and annual rates across regions, metro areas and industries.">
+  <meta name="description" content="Chart monthly Canadian bankruptcies and proposals since 1987, compare provincial filings or annual regional rates, and download the figures behind the chart.">
   <link rel="canonical" href="https://coolcode.ca/insolvencyatlas/">
-  <title>Canadian Insolvency Statistics · CoolCode</title>
+  <title>Canadian Bankruptcies and Proposals by Province | Insolvency Atlas</title>
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.mjs"></script>
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
@@ -22,6 +22,7 @@
     <section class="intro">
       <h1>Insolvency Atlas</h1>
       <p>Compare bankruptcies and proposals across Canada. Look at monthly filings or use annual rates to compare places and industries of different sizes.</p>
+      <p data-coolcode-commitments>No CoolCode account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></p>
       <a class="comparison-link" href="./compare.html">Compare filings, grocery prices and the policy rate <span aria-hidden="true">→</span></a>
       <p class="mono status" id="coverage" role="status">Loading federal statistics…</p>
     </section>
@@ -29,6 +30,7 @@
       <div class="section-heading">
         <div><h2 id="compare-title">Compare series</h2></div>
         <div class="examples" aria-label="Example comparisons">
+          <button type="button" data-example="national">Canada</button>
           <button type="button" data-example="provinces">BC and Nova Scotia</button>
           <button type="button" data-example="metros">Vancouver and Halifax</button>
           <button type="button" data-example="sectors">Technology and retail</button>
@@ -73,7 +75,10 @@
         <h3 id="chart-title">Time series</h3>
         <div id="legend" class="legend"></div>
       </div>
-      <canvas id="chart" role="img" aria-labelledby="chart-title" aria-describedby="summary"></canvas>
+      <canvas id="chart" role="img" aria-labelledby="chart-title" aria-describedby="summary inspect-value"></canvas>
+      <label for="inspect">Select a point on the chart or move through the dates</label>
+      <input type="range" id="inspect" min="0" step="1">
+      <output id="inspect-value" for="inspect"></output>
       <div class="chart-footer">
         <p id="missing" class="muted"></p>
         <button type="button" id="export">Download CSV</button>
